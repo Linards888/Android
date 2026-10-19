@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <stdarg.h>
 
-#include "../../config.h"
+#include "../config.h"
 
 #if Is_blueTooth
 #include <BLECharacteristic.h>

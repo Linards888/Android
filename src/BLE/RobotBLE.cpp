@@ -1,5 +1,5 @@
 #include "RobotBLE.h"
-#include "../../config.h"
+#include "../config.h"
 
 #if Is_blueTooth
 
@@ -7,6 +7,7 @@
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
+#include <BLE2902.h>
 
 #include "Commands.h"
 #include "notify.h"
@@ -75,6 +76,9 @@ void begin() {
     BLECharacteristic::PROPERTY_NOTIFY
   );
   characteristic->setCallbacks(new CommandCallbacks());
+  // CCCD (0x2902): lets the phone app turn notifications on, which is how
+  // every reply is sent. The Bluedroid stack doesn't add it by itself.
+  characteristic->addDescriptor(new BLE2902());
 
   service->start();
 

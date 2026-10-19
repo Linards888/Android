@@ -17,16 +17,27 @@
 //  BLE/Serial/flash all pick it up.
 // ============================================================
 
-// ---- PID ----
+// ---- PID (wall following, see runControl() in Android.ino) ----
+// error = kright*right - kleft*left, in mm (positive = more room on the right).
 extern float kp, ki, kd;
-extern float kleft, kright;
-extern int maxdelta, constrainpid, constraindelta;
+extern float kleft, kright;     // per-side sensor gain, 1.0 = as measured
+extern int maxdelta;            // not used yet
+extern int constraindelta;      // error is clamped to +-this (mm)
+extern int constrainpid;        // PID output is clamped to +-this (drive units)
 
-// ---- Drive speeds ----
-extern int maxspeed, minspeed, fspeed, rspeed;
+// ---- Drive speeds (drive units, 0..DRIVE_MAX) ----
+extern int maxspeed;            // no wheel is ever driven faster than this
+extern int minspeed;            // speed when the front wall is at minwalldistFront
+extern int fspeed;              // cruise speed when the front is clear
+extern int rspeed;              // not used yet (reverse speed)
 
-// ---- Sensor thresholds ----
-extern int errorleftdist, errorrightdist, minwalldistFront;
+// ---- Sensor thresholds (mm) ----
+// Readings farther than these (or "no wall" readings) are capped to them.
+extern int errorleftdist, errorrightdist;
+// Front wall: slowing down + extra turning starts at frontslowdist and is
+// at full strength at minwalldistFront.
+extern int frontslowdist, minwalldistFront;
+extern int kfront;              // extra turn added at full front strength (drive units)
 
 // ---- Motor / actuator tuning (consumed by src/Motors/Drive.cpp) ----
 extern int DRIVE_MAX;

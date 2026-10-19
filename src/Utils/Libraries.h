@@ -1,5 +1,5 @@
 #pragma once
-#include "../../config.h"
+#include "../config.h"
 
 
 // ---- Error Messages ----
@@ -18,6 +18,14 @@
 
 #if spaceControl && !Is_IMU
   #error "spaceControl needs the IMU sensor - set Is_IMU to 1, or turn spaceControl off."
+#endif
+
+#if !Is_TOF && !Is_Sharp
+  #error "No distance sensors selected - set Is_TOF and/or Is_Sharp to 1 in config.h."
+#endif
+
+#if (DCOneMotor || BLDCOneMotor) && !Is_servo
+  #error "A single drive motor can't steer by itself - set Is_servo to 1 in config.h."
 #endif
 
 #if Is_IMU
@@ -50,3 +58,6 @@
 #if Is_blueTooth
   #include "../BLE/RobotBLE.h"
 #endif
+
+// Sensor reading + motor mixing used by the RUNNING state.
+#include "../Control/Control.h"

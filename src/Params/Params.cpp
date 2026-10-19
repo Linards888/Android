@@ -1,15 +1,20 @@
 #include "Params.h"
 
+// Starting points for a ~20cm robot on a ~1m wide track - tune on the
+// real robot (see Params.h for what each one does).
+
 // ---- PID ----
-float kp = 0.0f, ki = 0.0f, kd = 0.0f;
-float kleft = 0.0f, kright = 0.0f;
-int maxdelta = 0, constrainpid = 0, constraindelta = 0;
+float kp = 0.3f, ki = 0.0f, kd = 0.01f;
+float kleft = 1.0f, kright = 1.0f;
+int maxdelta = 0, constrainpid = 150, constraindelta = 400;
 
 // ---- Drive speeds ----
-int maxspeed = 0, minspeed = 0, fspeed = 0, rspeed = 0;
+int maxspeed = 255, minspeed = 70, fspeed = 180, rspeed = 120;
 
 // ---- Sensor thresholds ----
-int errorleftdist = 0, errorrightdist = 0, minwalldistFront = 0;
+int errorleftdist = 800, errorrightdist = 800;
+int frontslowdist = 600, minwalldistFront = 150;
+int kfront = 150;
 
 // ---- Motor / actuator tuning ----
 // Same defaults the original Android.ino had these as.

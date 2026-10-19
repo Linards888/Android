@@ -81,7 +81,12 @@ namespace {
   // speed: -DRIVE_MAX..DRIVE_MAX
   void driveBLDC(const BLDCMotorPins &m, int speed) {
     speed = clampSpeed(speed);
-    int us = map(speed, -DRIVE_MAX, DRIVE_MAX, ESC_MIN_US, ESC_MAX_US);
+    // Forward and reverse are mapped separately so speed 0 is always
+    // exactly ESC_NEUTRAL_US, even if neutral isn't halfway between
+    // ESC_MIN_US and ESC_MAX_US.
+    int us = speed >= 0
+      ? map(speed, 0, DRIVE_MAX, ESC_NEUTRAL_US, ESC_MAX_US)
+      : map(speed, -DRIVE_MAX, 0, ESC_MIN_US, ESC_NEUTRAL_US);
     writeServoUs(m.signal, us);
   }
 #endif

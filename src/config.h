@@ -13,17 +13,17 @@
 
 //Select one or multiple
 #define Is_Sharp       0
-#define Is_TOF         0
+#define Is_TOF         1
 #define Is_vl53l8cx    0 //don't know if i will get this working
 
 //Select only one and servo if necesary
 #define DCOneMotor      0
-#define DCTwoMotors     1 //eather with or without servo
+#define DCTwoMotors     0 //eather with or without servo
 #define DCtank          0 //4motors
-#define BLDCOneMotor    0
+#define BLDCOneMotor    1
 #define BLDCTwoMotors   0 //eather with or without servo
 #define BLDCtank        0 //4motors
-#define Is_servo        0 //for stearing
+#define Is_servo        1 //for stearing
 
 //Select features
 #define Is_blueTooth   1
@@ -71,11 +71,11 @@ struct SharpSensor {
 
 // ---- Sensor instances ----
 // Name = {XSHUT_PIN, I2C_ADDRESS, ANGLE_DEGREES}
-inline TOFSensor Front     = {13, 0x30, 0};
-inline TOFSensor Right     = {16, 0x31, 45};
-inline TOFSensor Left      = {17, 0x32, -45};
-inline TOFSensor RightSide = {18, 0x33, 90};
-inline TOFSensor LeftSide  = {19, 0x34, -90};
+inline TOFSensor Front     = {-1, 0x30, 0};
+inline TOFSensor Right     = {19, 0x31, 45};
+inline TOFSensor Left      = {18, 0x32, -45};
+inline TOFSensor RightSide = {-1, 0x33, 90};
+inline TOFSensor LeftSide  = {-1, 0x34, -90};
 
 
 // Name = {ANALOG_PIN, ANGLE_DEGREES}
@@ -137,7 +137,7 @@ struct SteeringPins {
 
 #elif BLDCOneMotor
   // Name = {SIGNAL_PIN}
-  inline BLDCMotorPins Motor = {25};
+  inline BLDCMotorPins Motor = {32};
 
 #elif BLDCTwoMotors
   inline BLDCMotorPins MotorLeft  = {25};
@@ -151,5 +151,5 @@ struct SteeringPins {
 #endif
 
 #if Is_servo
-  inline SteeringPins Steering = {23};
+  inline SteeringPins Steering = {15};
 #endif

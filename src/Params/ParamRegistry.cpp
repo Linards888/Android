@@ -38,6 +38,8 @@ namespace {
     {"errorleftdist",    "errorleftdist",  Type::INT, &errorleftdist},
     {"errorrightdist",   "errorrightdist", Type::INT, &errorrightdist},
     {"minwalldistfront", "minwallfront",   Type::INT, &minwalldistFront},
+    {"frontslowdist",    "frontslowdist",  Type::INT, &frontslowdist},
+    {"kfront",           "kfront",         Type::INT, &kfront},
 
     // ---- Motor / actuator tuning ----
     {"drive_max",           "drive_max",      Type::INT, &DRIVE_MAX},

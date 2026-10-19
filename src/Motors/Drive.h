@@ -1,6 +1,6 @@
 #pragma once
 #include <Arduino.h>
-#include "../../config.h"
+#include "../config.h"
 
 // Motor driving, abstracted over whichever motor type you picked in
 // config.h (DCOneMotor / DCTwoMotors / DCtank / BLDCOneMotor /
