@@ -7,7 +7,9 @@
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
+#ifdef CONFIG_BLUEDROID_ENABLED
 #include <BLE2902.h>
+#endif
 
 #include "Commands.h"
 #include "notify.h"
@@ -62,7 +64,7 @@ namespace {
 namespace RobotBLE {
 
 void begin() {
-  BLEDevice::init("aqwsedrtvybunmi"); // TODO: give your robot its own name
+  BLEDevice::init("FolkH1");
 
   BLEServer *server = BLEDevice::createServer();
   server->setCallbacks(new ServerCallbacks());
@@ -77,8 +79,11 @@ void begin() {
   );
   characteristic->setCallbacks(new CommandCallbacks());
   // CCCD (0x2902): lets the phone app turn notifications on, which is how
-  // every reply is sent. The Bluedroid stack doesn't add it by itself.
+  // every reply is sent. Bluedroid (classic ESP32) doesn't add it by
+  // itself; NimBLE (ESP32-C3/S3) adds it automatically.
+#ifdef CONFIG_BLUEDROID_ENABLED
   characteristic->addDescriptor(new BLE2902());
+#endif
 
   service->start();
 

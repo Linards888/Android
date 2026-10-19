@@ -20,7 +20,7 @@ int kfront = 150;
 // Same defaults the original Android.ino had these as.
 int DRIVE_MAX = 255;
 
-int PWM_FREQ_HZ = 20000;      // 20kHz - above human hearing
+int PWM_FREQ_HZ = 2000;       // L298N is slow - above ~5kHz it loses a lot of torque
 int PWM_RESOLUTION_BITS = 8;  // 0-255 duty steps
 
 int ESC_MIN_US = 1000;      // full reverse (or full-off, on ESCs with no reverse)

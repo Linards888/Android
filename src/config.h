@@ -6,6 +6,10 @@
  * ============================================================
  *  Change the parameters below to match your specific
  *  Folkrace robot type before uploading.
+ *
+ *  This branch (FolkH1): ESP32-C3 SuperMini, L298N driving two DC
+ *  gear motors (differential drive), 3x VL53L0X ToF (front, 45 deg
+ *  left, 45 deg right).
  * ============================================================
  */
 
@@ -18,12 +22,12 @@
 
 //Select only one and servo if necesary
 #define DCOneMotor      0
-#define DCTwoMotors     0 //eather with or without servo
+#define DCTwoMotors     1 //eather with or without servo
 #define DCtank          0 //4motors
-#define BLDCOneMotor    1
+#define BLDCOneMotor    0
 #define BLDCTwoMotors   0 //eather with or without servo
 #define BLDCtank        0 //4motors
-#define Is_servo        1 //for stearing
+#define Is_servo        0 //for stearing
 
 //Select features
 #define Is_blueTooth   1
@@ -41,19 +45,28 @@ const float ADC_MAX = 4095.0;  // ESP32 ADC is 12-bit
 const float ADC_VREF = 3.3;    // ESP32 ADC reference voltage, in volts
 
 
-// ---- Pin rules (ESP32 DevKit / WROOM-32) ----
+// ---- Pin rules (ESP32-C3 SuperMini) ----
 // Every global below is `inline` so this header can be included from
 // several .cpp files without "multiple definition" link errors, and so
 // every file sees the same object (Tof::read()/Sharp::read() match
 // sensors by address). Use -1 for "not connected".
 //
-//   NEVER use 6-11    - wired to the on-module flash, the chip crashes.
-//   Avoid 0, 2, 12, 15 - boot strapping pins; 12 held HIGH at power-on
-//                       stops the board from booting.
-//   21 / 22           - default I2C SDA / SCL, used by the ToF sensors.
-//   34-39             - input only (no pull-ups) - fine for Sharp sensors.
-//   Analog (Sharp)    - use ADC1 pins (32-39); ADC2 stops working while
-//                       WiFi is on.
+//   Usable GPIOs: 0-10, 20, 21 (20/21 = UART RX/TX).
+//   2, 8, 9  - boot strapping pins. They must not be pulled LOW at
+//              power-on: 9 is the BOOT button (LOW = download mode),
+//              8 also drives the onboard blue LED. Used here for ToF
+//              XSHUT (2) and I2C (8/9) - fine, because the ToF boards
+//              have pull-ups on those lines.
+//   18 / 19  - native USB D-/D+, don't use.
+//   Analog (Sharp) - ADC1 is GPIO 0-4.
+//
+// The motor/servo pins further down for configs other than DCTwoMotors
+// are for the ESP32 DevKit robot (branch F1) - most of those GPIOs
+// don't exist on the C3.
+
+// ---- I2C bus for the ToF sensors ----
+constexpr int TOF_SDA_PIN = 8;
+constexpr int TOF_SCL_PIN = 9;
 
 
 // ---- Sensor list ----
@@ -71,16 +84,15 @@ struct SharpSensor {
 
 // ---- Sensor instances ----
 // Name = {XSHUT_PIN, I2C_ADDRESS, ANGLE_DEGREES}
-inline TOFSensor Front     = {-1, 0x30, 0};
-inline TOFSensor Right     = {19, 0x31, 45};
-inline TOFSensor Left      = {18, 0x32, -45};
+inline TOFSensor Front     = {2, 0x30, 0};
+inline TOFSensor Right     = {4, 0x31, 45};
+inline TOFSensor Left      = {3, 0x32, -45};
 inline TOFSensor RightSide = {-1, 0x33, 90};
 inline TOFSensor LeftSide  = {-1, 0x34, -90};
 
 
 // Name = {ANALOG_PIN, ANGLE_DEGREES}
-// Free ADC1 pins on a DevKit: 34, 35, 36, 39 (32/33 are ADC1 too, but
-// the default MotorRight uses them).
+// Not used on FolkH1 (ToF only).
 inline SharpSensor SharpFront     = {-1, 0};
 inline SharpSensor SharpRight     = {-1, 45};
 inline SharpSensor SharpLeft      = {-1, -45};
@@ -122,8 +134,11 @@ struct SteeringPins {
   inline DCMotorPins Motor = {25, 26, 27};
 
 #elif DCTwoMotors
-  inline DCMotorPins MotorLeft  = {25, 26, 27};
-  inline DCMotorPins MotorRight = {14, 32, 33};
+  // L298N with the ENA/ENB jumpers left on (always enabled), so there is
+  // no PWM pin: speed is PWM'd straight onto IN1/IN2 and IN3/IN4.
+  // If a wheel spins the wrong way, swap its two IN pins here.
+  inline DCMotorPins MotorLeft  = {-1, 5, 6};   // IN1, IN2
+  inline DCMotorPins MotorRight = {-1, 7, 10};  // IN3, IN4
 
 #elif DCtank
   inline DCMotorPins MotorFrontLeft  = {25, 26, 27};

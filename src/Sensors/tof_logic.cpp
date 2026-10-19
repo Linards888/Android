@@ -19,7 +19,7 @@ namespace {
 }
 
 void setupAll() {
-  Wire.begin();
+  Wire.begin(TOF_SDA_PIN, TOF_SCL_PIN);
 
   for (size_t i = 0; i < sensorCount; i++) {
     if (configs[i]->pin == -1) {
