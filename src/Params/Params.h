@@ -5,7 +5,7 @@
 //  Every tunable value the robot uses, in one place.
 // ------------------------------------------------------------
 //  Each one is a plain global, so it can be:
-//    - read or changed directly from Android.ino (or anywhere else
+//    - read or changed directly from your main.cpp (or anywhere else
 //      that includes this header) like any other variable,
 //    - read or changed live over BLE/Serial (see ParamRegistry.h,
 //      Commands.h) by name,
@@ -17,7 +17,7 @@
 //  BLE/Serial/flash all pick it up.
 // ============================================================
 
-// ---- PID (wall following, see runControl() in Android.ino) ----
+// ---- PID (wall following, see the RUNNING state in Folkrace.cpp) ----
 // error = kright*right - kleft*left, in mm (positive = more room on the right).
 extern float kp, ki, kd;
 extern float kleft, kright;     // per-side sensor gain, 1.0 = as measured
@@ -58,7 +58,7 @@ extern int SERVO_PULSE_MAX_US;
 
 // ---- Debug toggles ----
 // Nothing here does anything by itself yet - these are just switches +
-// intervals for whatever logging you wire up in Android.ino/loop(), kept
+// intervals for whatever logging you wire up in Folkrace.cpp or your main.cpp, kept
 // here so they're readable/settable/saveable the same way as everything
 // else.
 struct DebugState {

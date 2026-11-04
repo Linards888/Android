@@ -1,7 +1,5 @@
-# Builds every robot in platformio.ini on each push / pull request, so a
-# change made for one robot can't silently break the other ones.
-# The private algorithm isn't available here, so this checks the public
-# PID build.
+# Builds the example robot against the core on each push / pull request,
+# so a change that breaks the core is caught before robots pull it in.
 name: Build
 
 on:

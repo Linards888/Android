@@ -1,16 +1,15 @@
 #pragma once
 
 /* ============================================================
- *  ROBOT: F1
+ *  EXAMPLE ROBOT - copy this file into your robot project
  * ============================================================
- *  ESP32 DevKit (WROOM-32), one BLDC drive motor through an ESC,
- *  steering servo, 2x VL53L0X ToF (45 deg left, 45 deg right).
- *
- *  Build / upload:  pio run -e f1 -t upload
+ *  ESP32 DevKit (WROOM-32), H-bridge driving two DC motors
+ *  (differential drive), 3x VL53L0X ToF (front, 45 deg left,
+ *  45 deg right).
  * ============================================================
  */
 
-#define ROBOT_NAME     "F1"   // BLE name the phone app sees
+#define ROBOT_NAME     "Folkrace"   // BLE name the phone app sees
 
 //Select one or multiple
 #define Is_Sharp       0
@@ -19,12 +18,12 @@
 
 //Select only one and servo if necesary
 #define DCOneMotor      0
-#define DCTwoMotors     0
+#define DCTwoMotors     1
 #define DCtank          0
-#define BLDCOneMotor    1
+#define BLDCOneMotor    0
 #define BLDCTwoMotors   0
 #define BLDCtank        0
-#define Is_servo        1
+#define Is_servo        0
 
 //Select features
 #define Is_blueTooth   1
@@ -50,13 +49,13 @@ constexpr int TOF_SCL_PIN = 22;
 
 // ---- ToF sensors ----
 // Name = {XSHUT_PIN, I2C_ADDRESS, ANGLE_DEGREES}, -1 = not connected
-inline TOFSensor Front     = {-1, 0x30, 0};
-inline TOFSensor Right     = {19, 0x31, 45};
-inline TOFSensor Left      = {18, 0x32, -45};
+inline TOFSensor Front     = {13, 0x30, 0};
+inline TOFSensor Right     = {16, 0x31, 45};
+inline TOFSensor Left      = {17, 0x32, -45};
 inline TOFSensor RightSide = {-1, 0x33, 90};
 inline TOFSensor LeftSide  = {-1, 0x34, -90};
 
 // ---- Motors ----
-// Name = {SIGNAL_PIN}
-inline BLDCMotorPins Motor = {32};
-inline SteeringPins Steering = {15};
+// Name = {PWM_PIN, IN1_PIN, IN2_PIN}
+inline DCMotorPins MotorLeft  = {25, 26, 27};
+inline DCMotorPins MotorRight = {14, 32, 33};

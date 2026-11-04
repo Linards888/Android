@@ -8,7 +8,7 @@
 #include "../Utils/RobotState.h"
 #include "notify.h"
 
-extern Preferences pref; // defined in Android.ino
+extern Preferences pref; // defined in Folkrace.cpp
 
 namespace Commands {
 

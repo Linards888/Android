@@ -1,17 +1,8 @@
+#include "Folkrace.h"
 #include "Utils/DeltaTime.h"
 #include "Utils/RobotState.h"
 #include "Utils/PIDAlgorithm.h"
 #include "Utils/Libraries.h"
-
-// Private race algorithm: a separate private repo, cloned into
-// lib/folkrace-algorithm (gitignored). Without it, the robot uses the
-// public PID wall-follower below.
-#if __has_include(<MyAlgorithm.h>)
-  #include <MyAlgorithm.h>
-  #define HAS_MY_ALGORITHM 1
-#else
-  #define HAS_MY_ALGORITHM 0
-#endif
 
 Preferences pref;
 static DeltaTime dt;
@@ -28,7 +19,16 @@ const unsigned long CONTROL_PERIOD_MS = 10;
 // going the way it was already turning, instead of flip-flopping.
 const int TURN_DEADBAND_MM = 30;
 
-void setup() {
+// Set by Folkrace::useAlgorithm(). nullptr = the PID wall-follower below.
+static Folkrace::AlgorithmStep algorithmStep = nullptr;
+static Folkrace::AlgorithmReset algorithmReset = nullptr;
+
+void Folkrace::useAlgorithm(AlgorithmStep step, AlgorithmReset reset) {
+  algorithmStep = step;
+  algorithmReset = reset;
+}
+
+void Folkrace::setup() {
   Serial.begin(115200);
 
   pref.begin("Folkrace");
@@ -47,14 +47,9 @@ void setup() {
 #if Is_blueTooth
   RobotBLE::begin();
 #endif
-
-  // ---- Manual parameter overrides ----
-  // Every tunable in src/Params/Params.h is a plain global
-  // Anything you set here wins last.
-  // kp = 1.2f;
 }
 
-void loop(){
+void Folkrace::loop(){
   Commands::pollSerial();
 
   switch (currentState){
@@ -75,9 +70,7 @@ void loop(){
       if (millis() - countdownStartTime >= COUNTDOWN_DURATION) {
         pid.reset();
         dt.reset();
-#if HAS_MY_ALGORITHM
-        MyAlgorithm::reset();
-#endif
+        if (algorithmReset) algorithmReset();
         currentState = RUNNING;
       }
     break;
@@ -93,12 +86,11 @@ void loop(){
       readDistances();
       dt.update();
 
-#if HAS_MY_ALGORITHM
-      {
-        MyAlgorithm::Output out = MyAlgorithm::step(dist_left, dist_front, dist_right, dt.get());
-        applyDrive(out.speed, out.steer);
+      if (algorithmStep) {
+        Folkrace::DriveCommand cmd = algorithmStep(dist_left, dist_front, dist_right, dt.get());
+        applyDrive(cmd.speed, cmd.steer);
+        break;
       }
-#else
 
       // 1. Wall following: stay in the middle between the left and right walls.
       float error = kright * dist_right - kleft * dist_left;
@@ -121,7 +113,6 @@ void loop(){
         Serial.printf("L=%d F=%d R=%d err=%.0f pid=%.0f close=%.2f speed=%d steer=%d\n",
                       dist_left, dist_front, dist_right, error, correction, closeness, speed, steer);
       }
-#endif
     break;
 
   }

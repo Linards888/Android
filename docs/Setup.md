@@ -1,74 +1,111 @@
 # Setup
 
-## Project layout
+This repo is **FolkraceCore**: the part of the firmware that is the same
+for every robot (sensors, motors, PID wall following, BLE/Serial tuning).
+It isn't set up for any robot. Each robot is described by a small
+`robot_config.h` in your own robot project, which uses this repo as a
+library.
 
 ```
-platformio.ini            one [env:<robot>] per robot
-robots/
-  folkh1/robot_config.h   ESP32-C3 SuperMini, L298N, 3x ToF
-  f1/robot_config.h       ESP32 DevKit, BLDC + ESC, servo, 2x ToF
-src/                      shared code, the same for every robot
+library.json              makes this repo a PlatformIO library
+src/                      the core
+  Folkrace.h              what a robot project calls: setup(), loop(), useAlgorithm()
   config.h                shared settings, includes the robot's robot_config.h
-lib/folkrace-algorithm/   optional private algorithm (not in this repo)
+examples/basic/           smallest robot project - copy it to start yours
+  main.cpp
+  robot_config.h
+platformio.ini            builds examples/basic, to check the core compiles
 ```
 
-All robots are built from the same `main` branch. What makes a robot
-different (its features, pins, BLE name) is only in its
-`robots/<robot>/robot_config.h`.
+## Making a robot project
 
-## Building and uploading
+Your robots get their own repo (it can be private). The core goes into
+it as a git submodule, so it stays a normal checkout of this repo:
 
-Install [PlatformIO](https://platformio.org/install/ide?install=vscode), then:
+```
+my-robots/
+├── platformio.ini            one [env:<robot>] per robot
+├── lib/FolkraceCore/         ← this repo, as a git submodule
+├── robots/
+│   ├── robot1/robot_config.h
+│   └── robot2/robot_config.h
+└── src/main.cpp              calls Folkrace::setup() / Folkrace::loop()
+```
 
 ```bash
-pio run                            # build every robot
-pio run -e folkh1 -t upload        # build + upload one robot
-pio device monitor -e folkh1       # serial monitor
+git init my-robots
+cd my-robots
+git submodule add https://github.com/Linards888/Android.git lib/FolkraceCore
 ```
 
-In VS Code, pick the robot in the PlatformIO environment switcher in the
-status bar, then press Upload.
+Copy `examples/basic/main.cpp` to `src/main.cpp`, and
+`examples/basic/robot_config.h` to `robots/<robot>/robot_config.h`, then
+add one env per robot to `platformio.ini`:
 
-Run `pio run` before committing: it checks that a change made for one
-robot didn't break the others. GitHub Actions runs the same check on
-every push.
+```ini
+[env]
+platform = https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip
+framework = arduino
+monitor_speed = 115200
 
-## Adding a robot
+[env:robot1]
+board = esp32dev
+build_flags =
+    -I robots/robot1
+```
 
-1. Copy a folder in `robots/`, e.g. `robots/f1` to `robots/f2`.
-2. Edit `robots/f2/robot_config.h`: name, features, pins.
-3. Add a block to `platformio.ini`:
-
-   ```ini
-   [env:f2]
-   board = esp32dev
-   build_flags =
-       -I robots/f2
-   ```
-
-4. `pio run -e f2 -t upload`
-
-Tuned values (PID gains, speeds) are stored on the robot itself (see
-[Calibration](Calibration.md)), so `robot_config.h` only holds hardware.
-
-## Private algorithm
-
-The public firmware drives with a PID wall-follower. A private algorithm
-can live in its own private repo and be cloned into
-`lib/folkrace-algorithm` (gitignored here):
+`-I robots/robot1` is what picks the robot: the core includes the
+`robot_config.h` it finds there.
 
 ```bash
-git clone https://github.com/<you>/folkrace-algorithm.git lib/folkrace-algorithm
+pio run                       # build every robot
+pio run -e robot1 -t upload   # build + upload one robot
 ```
 
-If `lib/folkrace-algorithm` has a `MyAlgorithm.h`, the firmware uses it
-in the RUNNING state instead of the PID. Without the folder, everything
-builds with the public PID. The interface it has to provide:
+## Getting a new version of the core
+
+In the robot project:
+
+```bash
+git submodule update --remote lib/FolkraceCore
+pio run
+git commit -am "Update FolkraceCore"
+```
+
+## Changing the core from a robot project
+
+`lib/FolkraceCore` is a real checkout of this repo, so you can edit it
+in place, build your robots with the change, and then commit and push it
+from inside that folder:
+
+```bash
+cd lib/FolkraceCore
+git switch main
+git commit -am "Add ..."
+git push
+cd ../..
+git commit -am "Update FolkraceCore"
+```
+
+## Your own driving algorithm
+
+Without one, the robot drives with the built-in PID wall-follower. To
+use your own, write a step function in your robot project and register
+it in `setup()`:
 
 ```cpp
-namespace MyAlgorithm {
-  struct Output { int speed; int steer; };   // steer > 0 = turn right
-  void reset();                              // race start
-  Output step(int left, int front, int right, float dt);  // mm, seconds
+#include <Folkrace.h>
+
+Folkrace::DriveCommand myStep(int left, int front, int right, float dt) {
+  return {150, (right - left) / 3};   // {speed, steer}, steer > 0 = right
+}
+
+void setup() {
+  Folkrace::setup();
+  Folkrace::useAlgorithm(myStep);
+}
+
+void loop() {
+  Folkrace::loop();
 }
 ```

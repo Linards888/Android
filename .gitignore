@@ -4,5 +4,3 @@
 .vscode/launch.json
 .vscode/ipch
 
-# Private race algorithm - its own private repo, cloned here
-lib/folkrace-algorithm/
