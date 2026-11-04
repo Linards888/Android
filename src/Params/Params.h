@@ -17,7 +17,7 @@
 //  BLE/Serial/flash all pick it up.
 // ============================================================
 
-// ---- PID (wall following, see the RUNNING state in Folkrace.cpp) ----
+// ---- PID (wall following, see the RUNNING state in main.cpp) ----
 // error = kright*right - kleft*left, in mm (positive = more room on the right).
 extern float kp, ki, kd;
 extern float kleft, kright;     // per-side sensor gain, 1.0 = as measured
@@ -58,7 +58,7 @@ extern int SERVO_PULSE_MAX_US;
 
 // ---- Debug toggles ----
 // Nothing here does anything by itself yet - these are just switches +
-// intervals for whatever logging you wire up in Folkrace.cpp or your main.cpp, kept
+// intervals for whatever logging you wire up in main.cpp, kept
 // here so they're readable/settable/saveable the same way as everything
 // else.
 struct DebugState {

@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-// Helpers used by the RUNNING state in Folkrace.cpp: reading the
+// Helpers used by the RUNNING state in main.cpp: reading the
 // distance sensors and turning (speed, steer) into motor commands.
 
 // Latest distances in mm, already capped (see readDistances()).

@@ -8,7 +8,7 @@
 #include "../Utils/RobotState.h"
 #include "notify.h"
 
-extern Preferences pref; // defined in Folkrace.cpp
+extern Preferences pref; // defined in main.cpp
 
 namespace Commands {
 

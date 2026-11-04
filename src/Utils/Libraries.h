@@ -38,7 +38,7 @@
 
 // Tunable parameters (PID/motor/sensor/debug) + the registry that reads,
 // writes, and saves/loads them by name. Not gated behind any feature
-// flag - Folkrace.cpp and Drive.cpp both use these directly regardless of
+// flag - main.cpp and Drive.cpp both use these directly regardless of
 // whether BLE is enabled.
 #include "../Params/Params.h"
 #include "../Params/ParamRegistry.h"

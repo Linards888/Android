@@ -1,17 +1,17 @@
 # Setup
 
 This repo is **FolkraceCore**: the part of the firmware that is the same
-for every robot (sensors, motors, PID wall following, BLE/Serial tuning).
+for every robot (sensors, motors, PID, BLE/Serial tuning).
 It isn't set up for any robot. Each robot is its own project with a
-copy of this core and a small `robot_config.h` describing the robot.
+copy of this core, its own `main.cpp` with the robot's logic, and a
+`robot_config.h` describing the robot.
 
 ```
 library.json              makes this repo a PlatformIO library
 src/                      the core
-  Folkrace.h              what a robot project calls: setup(), loop(), useAlgorithm()
   config.h                shared settings, includes the robot's robot_config.h
-examples/basic/           smallest robot project - copy it to start yours
-  main.cpp
+examples/basic/           a robot project - copy it to start yours
+  main.cpp                setup(), loop(), state machine, wall following
   robot_config.h
 platformio.ini            builds examples/basic, to check the core compiles
 ```
@@ -27,14 +27,13 @@ robot1/
 ├── platformio.ini
 └── src/
     ├── core/                 copy of this repo's src/ - don't edit it there
-    ├── main.cpp              calls Folkrace::setup() / Folkrace::loop()
+    ├── main.cpp              the robot's logic - this is what you change
     └── robot_config.h        this robot's features and pins
 ```
 
 1. Copy this repo's `src/` folder to `robot1/src/core/`.
 2. Copy `examples/basic/main.cpp` and `examples/basic/robot_config.h`
-   into `robot1/src/`, and change the include in `main.cpp` to
-   `#include "core/Folkrace.h"`.
+   into `robot1/src/`.
 3. Give the robot a `platformio.ini`:
 
 ```ini
@@ -47,9 +46,11 @@ lib_deps =
     pololu/VL53L0X@^1.3.1
 build_flags =
     -I src
+    -I src/core
 ```
 
-`-I src` lets `src/core` find the robot's `robot_config.h`.
+`-I src` lets `src/core` find the robot's `robot_config.h`; `-I src/core`
+lets `main.cpp` write `#include "Utils/Libraries.h"`.
 
 ```bash
 cd robot1
@@ -62,26 +63,3 @@ Replace the robot's `src/core/` with a fresh copy of this repo's `src/`.
 Keep changes to the core in this repo, not in a robot's copy, so every
 robot can get them. A script that does the copy for every robot folder
 saves doing it by hand.
-
-## Your own driving algorithm
-
-Without one, the robot drives with the built-in PID wall-follower. To
-use your own, write a step function in your robot project and register
-it in `setup()`:
-
-```cpp
-#include "core/Folkrace.h"
-
-Folkrace::DriveCommand myStep(int left, int front, int right, float dt) {
-  return {150, (right - left) / 3};   // {speed, steer}, steer > 0 = right
-}
-
-void setup() {
-  Folkrace::setup();
-  Folkrace::useAlgorithm(myStep);
-}
-
-void loop() {
-  Folkrace::loop();
-}
-```
