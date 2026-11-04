@@ -64,7 +64,7 @@ namespace {
 namespace RobotBLE {
 
 void begin() {
-  BLEDevice::init("FolkH1");
+  BLEDevice::init(ROBOT_NAME);
 
   BLEServer *server = BLEDevice::createServer();
   server->setCallbacks(new ServerCallbacks());

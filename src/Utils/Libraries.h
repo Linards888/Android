@@ -5,11 +5,11 @@
 // ---- Error Messages ----
 
 #if (DCOneMotor + DCTwoMotors + DCtank + BLDCOneMotor + BLDCTwoMotors + BLDCtank) == 0
-  #error "No motor configuration selected! Choose one of DCOneMotor / DCTwoMotors / DCtank / BLDCOneMotor / BLDCTwoMotors / BLDCtank in config.h."
+  #error "No motor configuration selected! Choose one of DCOneMotor / DCTwoMotors / DCtank / BLDCOneMotor / BLDCTwoMotors / BLDCtank in robots/<robot>/robot_config.h."
 #endif
 
 #if (DCOneMotor + DCTwoMotors + DCtank + BLDCOneMotor + BLDCTwoMotors + BLDCtank) > 1
-  #error "Multiple motor configurations selected! Choose only one of DCOneMotor / DCTwoMotors / DCtank / BLDCOneMotor / BLDCTwoMotors / BLDCtank in config.h."
+  #error "Multiple motor configurations selected! Choose only one of DCOneMotor / DCTwoMotors / DCtank / BLDCOneMotor / BLDCTwoMotors / BLDCtank in robots/<robot>/robot_config.h."
 #endif
 
 #if Is_servo && (DCtank || BLDCtank)
@@ -21,11 +21,11 @@
 #endif
 
 #if !Is_TOF && !Is_Sharp
-  #error "No distance sensors selected - set Is_TOF and/or Is_Sharp to 1 in config.h."
+  #error "No distance sensors selected - set Is_TOF and/or Is_Sharp to 1 in robots/<robot>/robot_config.h."
 #endif
 
 #if (DCOneMotor || BLDCOneMotor) && !Is_servo
-  #error "A single drive motor can't steer by itself - set Is_servo to 1 in config.h."
+  #error "A single drive motor can't steer by itself - set Is_servo to 1 in robots/<robot>/robot_config.h."
 #endif
 
 #if Is_IMU
