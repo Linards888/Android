@@ -6,7 +6,7 @@
 // ------------------------------------------------------------
 //  A robot project provides:
 //    - robot_config.h (features + pins), found through a
-//      build flag like -I robots/<robot>
+//      build flag like -I src
 //    - a main.cpp that calls Folkrace::setup() / loop()
 //  See examples/basic for a complete one.
 // ============================================================

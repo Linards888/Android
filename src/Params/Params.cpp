@@ -21,7 +21,7 @@ int kfront = 150;
 // Same defaults the original Android.ino had these as.
 int DRIVE_MAX = 255;
 
-int PWM_FREQ_HZ = ROBOT_PWM_FREQ_HZ;  // per robot, see robots/<robot>/robot_config.h
+int PWM_FREQ_HZ = ROBOT_PWM_FREQ_HZ;  // per robot, see robot_config.h
 int PWM_RESOLUTION_BITS = 8;  // 0-255 duty steps
 
 int ESC_MIN_US = 1000;      // full reverse (or full-off, on ESCs with no reverse)

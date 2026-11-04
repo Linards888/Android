@@ -20,71 +20,73 @@ platformio.ini            builds examples/basic, to check the core compiles
 ## Making a robot project
 
 Your robots get their own repo (it can be private). The core goes into
-it as a git submodule, so it stays a normal checkout of this repo:
+it as a git submodule called `shared/`, and every robot is its own
+PlatformIO project next to it:
 
 ```
 my-robots/
-├── platformio.ini            one [env:<robot>] per robot
-├── lib/FolkraceCore/         ← this repo, as a git submodule
-├── robots/
-│   ├── robot1/robot_config.h
-│   └── robot2/robot_config.h
-└── src/main.cpp              calls Folkrace::setup() / Folkrace::loop()
+├── shared/                   ← this repo, as a git submodule
+├── robot1/
+│   ├── platformio.ini
+│   └── src/
+│       ├── main.cpp          calls Folkrace::setup() / Folkrace::loop()
+│       └── robot_config.h    this robot's features and pins
+└── robot2/
+    └── ...
 ```
 
 ```bash
 git init my-robots
 cd my-robots
-git submodule add https://github.com/Linards888/Android.git lib/FolkraceCore
+git submodule add https://github.com/Linards888/Android.git shared
 ```
 
-Copy `examples/basic/main.cpp` to `src/main.cpp`, and
-`examples/basic/robot_config.h` to `robots/<robot>/robot_config.h`, then
-add one env per robot to `platformio.ini`:
+Copy `examples/basic/main.cpp` and `examples/basic/robot_config.h` into
+`robot1/src/`, and give the robot a `platformio.ini`:
 
 ```ini
-[env]
+[env:robot1]
 platform = https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip
+board = esp32dev
 framework = arduino
 monitor_speed = 115200
-
-[env:robot1]
-board = esp32dev
+lib_deps =
+    FolkraceCore=symlink://../shared
 build_flags =
-    -I robots/robot1
+    -I src
 ```
 
-`-I robots/robot1` is what picks the robot: the core includes the
-`robot_config.h` it finds there.
+`-I src` lets the core find the robot's `robot_config.h`.
+
+Open the robot's folder (e.g. `robot1/`) in VS Code, or from a terminal:
 
 ```bash
-pio run                       # build every robot
-pio run -e robot1 -t upload   # build + upload one robot
+cd robot1
+pio run -t upload
 ```
 
 ## Getting a new version of the core
 
-In the robot project:
+In the robot repo:
 
 ```bash
-git submodule update --remote lib/FolkraceCore
-pio run
-git commit -am "Update FolkraceCore"
+git submodule update --remote shared
+git commit -am "Update shared"
 ```
 
-## Changing the core from a robot project
+## Changing the core from a robot repo
 
-`lib/FolkraceCore` is a real checkout of this repo, so you can edit it
-in place, build your robots with the change, and then commit and push it
-from inside that folder:
+`shared/` is a real checkout of this repo, so you can edit it in place,
+build your robots with the change, and then commit and push it from
+inside that folder:
 
 ```bash
-cd lib/FolkraceCore
+cd shared
 git switch main
 git commit -am "Add ..."
 git push
-cd ../..
-git commit -am "Update FolkraceCore"
+cd ..
+git commit -am "Update shared"
 ```
 
 ## Your own driving algorithm

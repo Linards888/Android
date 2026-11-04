@@ -5,12 +5,11 @@
  *  CONFIGURATION
  * ============================================================
  *  Only things that are the same on every robot live here.
- *  Features, pins and the robot's name are in
- *  robots/<robot>/robot_config.h - platformio.ini picks which
- *  one gets included (build flag -I robots/<robot>).
+ *  Features, pins and the robot's name are in the robot
+ *  project's robot_config.h (found through the build flag
+ *  -I src in its platformio.ini).
  *
- *  New robot: copy a folder in robots/, edit it, and add an
- *  [env:<robot>] block to platformio.ini.
+ *  New robot: start from examples/basic, see docs/Setup.md.
  * ============================================================
  */
 
@@ -70,7 +69,7 @@ struct SteeringPins {
 
 // ---- The robot being built ----
 #if !__has_include("robot_config.h")
-  #error "No robot selected - build with an env from platformio.ini, e.g. pio run -e folkh1"
+  #error "No robot selected - build with an env from platformio.ini, see examples/basic and docs/Setup.md"
 #endif
 #include "robot_config.h"
 
