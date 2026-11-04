@@ -2,9 +2,8 @@
 
 This repo is **FolkraceCore**: the part of the firmware that is the same
 for every robot (sensors, motors, PID wall following, BLE/Serial tuning).
-It isn't set up for any robot. Each robot is described by a small
-`robot_config.h` in your own robot project, which uses this repo as a
-library.
+It isn't set up for any robot. Each robot is its own project with a
+copy of this core and a small `robot_config.h` describing the robot.
 
 ```
 library.json              makes this repo a PlatformIO library
@@ -19,30 +18,24 @@ platformio.ini            builds examples/basic, to check the core compiles
 
 ## Making a robot project
 
-Your robots get their own repo (it can be private). The core goes into
-it as a git submodule called `shared/`, and every robot is its own
-PlatformIO project next to it:
+Every robot is its own PlatformIO project (it can be in a private repo)
+with the whole firmware in it: a copy of this repo's `src/` in
+`src/core/`, plus the robot's own files.
 
 ```
-my-robots/
-├── shared/                   ← this repo, as a git submodule
-├── robot1/
-│   ├── platformio.ini
-│   └── src/
-│       ├── main.cpp          calls Folkrace::setup() / Folkrace::loop()
-│       └── robot_config.h    this robot's features and pins
-└── robot2/
-    └── ...
+robot1/
+├── platformio.ini
+└── src/
+    ├── core/                 copy of this repo's src/ - don't edit it there
+    ├── main.cpp              calls Folkrace::setup() / Folkrace::loop()
+    └── robot_config.h        this robot's features and pins
 ```
 
-```bash
-git init my-robots
-cd my-robots
-git submodule add https://github.com/Linards888/Android.git shared
-```
-
-Copy `examples/basic/main.cpp` and `examples/basic/robot_config.h` into
-`robot1/src/`, and give the robot a `platformio.ini`:
+1. Copy this repo's `src/` folder to `robot1/src/core/`.
+2. Copy `examples/basic/main.cpp` and `examples/basic/robot_config.h`
+   into `robot1/src/`, and change the include in `main.cpp` to
+   `#include "core/Folkrace.h"`.
+3. Give the robot a `platformio.ini`:
 
 ```ini
 [env:robot1]
@@ -51,14 +44,12 @@ board = esp32dev
 framework = arduino
 monitor_speed = 115200
 lib_deps =
-    FolkraceCore=symlink://../shared
+    pololu/VL53L0X@^1.3.1
 build_flags =
     -I src
 ```
 
-`-I src` lets the core find the robot's `robot_config.h`.
-
-Open the robot's folder (e.g. `robot1/`) in VS Code, or from a terminal:
+`-I src` lets `src/core` find the robot's `robot_config.h`.
 
 ```bash
 cd robot1
@@ -67,27 +58,10 @@ pio run -t upload
 
 ## Getting a new version of the core
 
-In the robot repo:
-
-```bash
-git submodule update --remote shared
-git commit -am "Update shared"
-```
-
-## Changing the core from a robot repo
-
-`shared/` is a real checkout of this repo, so you can edit it in place,
-build your robots with the change, and then commit and push it from
-inside that folder:
-
-```bash
-cd shared
-git switch main
-git commit -am "Add ..."
-git push
-cd ..
-git commit -am "Update shared"
-```
+Replace the robot's `src/core/` with a fresh copy of this repo's `src/`.
+Keep changes to the core in this repo, not in a robot's copy, so every
+robot can get them. A script that does the copy for every robot folder
+saves doing it by hand.
 
 ## Your own driving algorithm
 
@@ -96,7 +70,7 @@ use your own, write a step function in your robot project and register
 it in `setup()`:
 
 ```cpp
-#include <Folkrace.h>
+#include "core/Folkrace.h"
 
 Folkrace::DriveCommand myStep(int left, int front, int right, float dt) {
   return {150, (right - left) / 3};   // {speed, steer}, steer > 0 = right
