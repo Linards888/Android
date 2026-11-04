@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 
 /* ============================================================
  *  EXAMPLE ROBOT - copy this file into your robot project
@@ -8,6 +9,64 @@
  *  45 deg right).
  * ============================================================
  */
+
+// ---- Shared types (the same on every robot) ----
+// The main code in src/core uses these. Updates don't change this
+// file, so if the main code in Android ever changes them, copy the
+// change here by hand.
+
+#define Is_Esp32       1
+
+const float ADC_MAX = 4095.0;  // ESP32 ADC is 12-bit
+const float ADC_VREF = 3.3;    // ESP32 ADC reference voltage, in volts
+
+
+// Every pin global below is `inline` so this file can be included
+// from several .cpp files without "multiple definition" link errors, and
+// so every file sees the same object (Tof::read()/Sharp::read() match
+// sensors by address). Use -1 for "not connected".
+
+// ---- Sensor list ----
+struct TOFSensor {
+  int8_t pin;
+  uint16_t address;
+  int16_t angle;
+};
+
+struct SharpSensor {
+  int8_t pin;
+  int16_t angle;
+};
+
+
+// ---- Motor pins ----
+// Only the struct(s) matching the robot's motor selection actually get
+// used - see src/Motors/Drive.h for the drive(left, right) API that
+// works the same way regardless of which type you picked.
+//
+// DC motors - driven through an H-bridge (L298N, TB6612, DRV8833, ...):
+//   pwm - PWM speed pin. Set to -1 if your driver takes two PWM inputs
+//         instead of a single PWM + direction pins (e.g. some DRV8871/
+//         TB6612-style boards driven IN1=PWM/IN2=PWM) - then wire speed
+//         through in1/in2 directly and Drive.cpp will PWM those instead.
+//   in1/in2 - direction pins. Leave in2 at -1 if your driver only needs
+//         a single direction pin (PWM + DIR style).
+struct DCMotorPins {
+  int8_t pwm;
+  int8_t in1;
+  int8_t in2;
+};
+
+// BLDC motors - driven through an ESC that takes a standard RC PWM/PPM
+// signal (a 1000-2000us pulse), exactly like a servo.
+struct BLDCMotorPins {
+  int8_t signal;
+};
+
+// Steering servo (used when Is_servo is on).
+struct SteeringPins {
+  int8_t signal;
+};
 
 #define ROBOT_NAME     "Folkrace"   // BLE name the phone app sees
 

@@ -1,7 +1,7 @@
 {
   "name": "FolkraceCore",
   "version": "0.1.0",
-  "description": "Folkrace robot firmware core: sensors, motors, PID wall following, BLE/Serial tuning. Configure it per robot with a robot_config.h.",
+  "description": "Folkrace robot firmware core: sensors, motors, PID wall following, BLE/Serial tuning. Configure it per robot with a config.h.",
   "keywords": ["folkrace", "robot", "esp32", "pid", "ble"],
   "repository": {
     "type": "git",

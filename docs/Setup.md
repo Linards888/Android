@@ -4,15 +4,14 @@ This repo is **FolkraceCore**: the part of the firmware that is the same
 for every robot (sensors, motors, PID, BLE/Serial tuning).
 It isn't set up for any robot. Each robot is its own project with a
 copy of this core, its own `main.cpp` with the robot's logic, and a
-`robot_config.h` describing the robot.
+`config.h` describing the robot.
 
 ```
 library.json              makes this repo a PlatformIO library
-src/                      the core
-  config.h                shared settings, includes the robot's robot_config.h
+src/                      the core (no settings - those are in each robot's config.h)
 examples/basic/           a robot project - copy it to start yours
   main.cpp                setup(), loop(), state machine, wall following
-  robot_config.h
+  config.h                features, pins and the shared pin types
 platformio.ini            builds examples/basic, to check the core compiles
 ```
 
@@ -28,11 +27,11 @@ robot1/
 └── src/
     ├── core/                 copy of this repo's src/ - don't edit it there
     ├── main.cpp              the robot's logic - this is what you change
-    └── robot_config.h        this robot's features and pins
+    └── config.h              this robot's features and pins
 ```
 
 1. Copy this repo's `src/` folder to `robot1/src/core/`.
-2. Copy `examples/basic/main.cpp` and `examples/basic/robot_config.h`
+2. Copy `examples/basic/main.cpp` and `examples/basic/config.h`
    into `robot1/src/`.
 3. Give the robot a `platformio.ini`:
 
@@ -49,7 +48,7 @@ build_flags =
     -I src/core
 ```
 
-`-I src` lets `src/core` find the robot's `robot_config.h`; `-I src/core`
+`-I src` lets `src/core` find the robot's `config.h`; `-I src/core`
 lets `main.cpp` write `#include "Utils/Libraries.h"`.
 
 ```bash

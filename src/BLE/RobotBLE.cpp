@@ -1,5 +1,5 @@
 #include "RobotBLE.h"
-#include "../config.h"
+#include "config.h"
 
 #if Is_blueTooth
 

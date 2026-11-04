@@ -1,5 +1,5 @@
 #include "Params.h"
-#include "../config.h"
+#include "config.h"
 
 // Starting points for a ~20cm robot on a ~1m wide track - tune on the
 // real robot (see Params.h for what each one does).
@@ -21,7 +21,10 @@ int kfront = 150;
 // Same defaults the original Android.ino had these as.
 int DRIVE_MAX = 255;
 
-int PWM_FREQ_HZ = ROBOT_PWM_FREQ_HZ;  // per robot, see robot_config.h
+#ifndef ROBOT_PWM_FREQ_HZ
+  #define ROBOT_PWM_FREQ_HZ 20000
+#endif
+int PWM_FREQ_HZ = ROBOT_PWM_FREQ_HZ;  // per robot, see the robot's config.h
 int PWM_RESOLUTION_BITS = 8;  // 0-255 duty steps
 
 int ESC_MIN_US = 1000;      // full reverse (or full-off, on ESCs with no reverse)
